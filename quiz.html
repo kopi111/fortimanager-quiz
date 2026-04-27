@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FortiManager 7.6 — Local Quiz</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #161a22;
+    --panel-2: #1b212c;
+    --border: #232a38;
+    --text: #e7ecf3;
+    --muted: #97a3b6;
+    --accent: #ee3024;
+    --accent-soft: #ee30241a;
+    --good: #38c172;
+    --good-soft: #38c1721a;
+    --bad: #e3342f;
+    --bad-soft: #e3342f1a;
+    --warn: #f59e0b;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #fafbfc;
+      --panel: #ffffff;
+      --panel-2: #f3f5f9;
+      --border: #e3e7ee;
+      --text: #1a1f2b;
+      --muted: #5a6478;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    background: var(--panel);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  header h1 .accent { color: var(--accent); }
+  header .meta {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 60px);
+  }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { border-right: 0 !important; border-bottom: 1px solid var(--border); max-height: 200px; }
+  }
+  aside {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    overflow-y: auto;
+  }
+  aside .group { margin-bottom: 14px; }
+  aside .group strong {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .qlist {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .qlist button {
+    aspect-ratio: 1;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+  }
+  .qlist button:hover { border-color: var(--accent); }
+  .qlist button.current { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+  .qlist button.correct { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+  .qlist button.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .score {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .score b { color: var(--text); }
+  main {
+    padding: 28px 32px;
+    max-width: 880px;
+  }
+  .progress {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .stem {
+    font-size: 17px;
+    margin: 0 0 18px;
+    line-height: 1.55;
+  }
+  .stem .pill {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    vertical-align: middle;
+  }
+  .exhibit-note {
+    background: var(--panel-2);
+    border-left: 3px solid var(--warn);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--muted);
+    border-radius: 0 6px 6px 0;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    background: var(--panel);
+    transition: border-color 0.1s;
+  }
+  .option:hover { border-color: var(--accent); }
+  .option input { margin-top: 4px; flex-shrink: 0; accent-color: var(--accent); }
+  .option .letter {
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .option.correct {
+    border-color: var(--good);
+    background: var(--good-soft);
+  }
+  .option.incorrect {
+    border-color: var(--bad);
+    background: var(--bad-soft);
+  }
+  .option.correct .letter { color: var(--good); }
+  .option.incorrect .letter { color: var(--bad); }
+  .option.disabled { cursor: default; }
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  button.btn {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+  }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  button.btn.primary:hover { filter: brightness(1.05); }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .feedback {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .feedback.correct { border-color: var(--good); }
+  .feedback.incorrect { border-color: var(--bad); }
+  .feedback h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+  }
+  .feedback.correct h3 { color: var(--good); }
+  .feedback.incorrect h3 { color: var(--bad); }
+  .feedback p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+  .feedback p:last-child { margin-bottom: 0; }
+  .feedback code {
+    background: var(--panel-2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+  }
+  footer {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .controls-top {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .toggle input { accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="accent">●</span> FortiManager 7.6 — Local Quiz</h1>
+  <div class="meta">
+    <span id="title-progress">Question 1</span>
+    <label class="toggle" style="margin-left:14px;">
+      <input type="checkbox" id="shuffle"> Shuffle
+    </label>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="group">
+      <strong>Score</strong>
+      <div class="score">
+        <b id="s-correct">0</b> / <b id="s-attempted">0</b> attempted
+        (<b id="s-total">0</b> total)
+      </div>
+    </div>
+    <div class="group">
+      <strong>Questions</strong>
+      <div class="qlist" id="qlist"></div>
+    </div>
+    <div class="group">
+      <button class="btn" id="reset" style="width:100%;">Reset progress</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="progress" id="progress"></div>
+    <h2 class="stem" id="stem"></h2>
+    <div class="exhibit-note" id="exhibit-note" hidden></div>
+    <div class="options" id="options"></div>
+    <div class="actions">
+      <button class="btn primary" id="submit">Submit</button>
+      <button class="btn" id="reveal">Show Answer</button>
+      <button class="btn" id="prev">← Previous</button>
+      <button class="btn" id="next">Next →</button>
+    </div>
+    <div id="hint" class="exhibit-note" style="border-left-color: var(--accent); display:none;"></div>
+    <div id="feedback"></div>
+  </main>
+</div>
+
+<footer>
+  Personal study tool — runs entirely in your browser. Nothing is sent anywhere.
+</footer>
+
+<script>
+// =========================================================================
+// Question bank — paraphrased from FortiManager 7.6 Administrator material.
+// Each: { stem, options [{letter, text}], answer (array), explanation, exhibit }
+// =========================================================================
+const QUESTIONS = [
+  {
+    stem: "You want to let multiple administrators work in the same ADOM without creating configuration conflicts. What is the best and most effective solution?",
+    options: [
+      {letter:"A", text:"Configure RADIUS authentication to assign ADOM roles to each user."},
+      {letter:"B", text:"Enable workflow mode — the only way to prevent concurrent configuration conflicts."},
+      {letter:"C", text:"Assign administrators with JSON API access."},
+      {letter:"D", text:"Activate workspace mode in the ADOM settings."}
+    ],
+    answer: ["D"],
+    explanation: "Default workspace-mode is disabled, so simultaneous edits collide. Workspace mode adds locking — only the locking admin gets read/write, others get read-only. Workflow (B) is overkill: it adds an approval pipeline beyond what is asked for. Reference: Lesson 05, pp. 194–197."
+  },
+  {
+    stem: "FortiManager VRRP HA cluster — if the monitored interface for the primary fails, what must you do to maintain HA?",
+    options: [
+      {letter:"A", text:"HA failover is transparent and requires no additional action."},
+      {letter:"B", text:"Manually promote one of the working secondaries to primary, reboot the original primary."},
+      {letter:"C", text:"Reconfigure the primary to remove the peer IP of the failed device."},
+      {letter:"D", text:"Check the integrity database of the primary to force a secondary to become primary."}
+    ],
+    answer: ["A"],
+    explanation: "VRRP-based HA monitors the interface and the secondary automatically takes over the VIP. No manual peer-IP edits or promotion needed. Reference: Lesson 08, p. 274."
+  },
+  {
+    stem: "An address object has a base of 172.16.5.0/24 with a per-device mapping listed for Remote-Firewall [root]. After install, what IP/netmask is installed on Remote-Firewall [VDOM1] for the LAN address object?",
+    exhibit: "Per-device mappings shown: BR1-FGT-1=10.10.10.5/32, HQ-NGFW-1=172.16.5.20/32, Remote-Firewall [root]=21.21.2.5/32.",
+    options: [
+      {letter:"A", text:"21.21.2.5/255.255.255.255"},
+      {letter:"B", text:"172.16.5.20/255.255.255.255"},
+      {letter:"C", text:"172.16.5.0/255.255.255.0"},
+      {letter:"D", text:"10.10.10.5/255.255.255.255"}
+    ],
+    answer: ["C"],
+    explanation: "The override is 'Remote-Firewall [root]' — that mapping applies only to the root VDOM. VDOM1 has no per-VDOM mapping, so it inherits the base object 172.16.5.0/24. Reference: Lesson 05, pp. 164–165."
+  },
+  {
+    stem: "An admin reverted the configuration via Configuration Revision History. The CLI output shows: STATUS dev-db not modified, conf in sync, dm installed, template:[installed]default. What can you conclude?",
+    options: [
+      {letter:"A", text:"Set the flag to 0 to prevent configuration overrides."},
+      {letter:"B", text:"Reinstalled the policy package."},
+      {letter:"C", text:"Retrieved the device to detect the FortiGate firmware version."},
+      {letter:"D", text:"Installed only the device-level configuration."}
+    ],
+    answer: ["D"],
+    explanation: "Reverting from Configuration Revision History only restores the device-level database and re-installs that. Policy packages are installed separately via the Install Wizard. Reference: Lesson 04, pp. 116, 135."
+  },
+  {
+    stem: "All firewall-policy changes must pass a central check before they can be installed. How do you set this up?",
+    options: [
+      {letter:"A", text:"Enable a prompt asking the admin to accept policy changes before saving."},
+      {letter:"B", text:"Enable workspace (for all ADOMs)."},
+      {letter:"C", text:"Enable device lock and advanced ADOM mode."},
+      {letter:"D", text:"Enable workflow mode and the ADOM lock feature."}
+    ],
+    answer: ["D"],
+    explanation: "Workflow mode is the formal approval pipeline — every change must be reviewed and approved before installation. Workspace alone only prevents simultaneous edits. Reference: Lesson 05, pp. 197–199."
+  },
+  {
+    stem: "Which two conditions trigger FortiManager to create a new revision history? (Choose two)",
+    options: [
+      {letter:"A", text:"When FortiManager installs device-level changes on a managed device."},
+      {letter:"B", text:"When changes to the device-level database are made on FortiManager."},
+      {letter:"C", text:"When FortiManager auto-updates with config changes made directly on a managed device."},
+      {letter:"D", text:"When a provisioning template is assigned to a managed device on the device-level database."}
+    ],
+    answer: ["A","C"],
+    explanation: "Revisions are snapshots at install and at retrieve. Editing the device DB on FortiManager (B) without installing creates no revision; assigning a template (D) doesn't either. Reference: Lesson 04, p. 130."
+  },
+  {
+    stem: "An admin assigned a global policy package to a new ADOM named ADOM1. What happens when the admin tries to create a new policy package in ADOM1?",
+    options: [
+      {letter:"A", text:"The admin can select the option to assign the global policy package to the new policy package."},
+      {letter:"B", text:"FortiManager will automatically assign the global policy package to the new policy package."},
+      {letter:"C", text:"FortiManager will automatically install policies on the policy package in ADOM1."},
+      {letter:"D", text:"The admin will have to assign the global policy package from the global ADOM."}
+    ],
+    answer: ["B"],
+    explanation: "When a global policy package is assigned at the ADOM level, every policy package created in that ADOM inherits global header/footer policies automatically. Reference: Lesson 06, p. 214."
+  },
+  {
+    stem: "FortiGate HQ-NGFW-1 in a closed network downloads FortiGuard databases from FortiManager (acting as local FDS). The admin pushes a new IPS profile but FortiGate doesn't recognize the new IPS signature. Most likely reason?",
+    options: [
+      {letter:"A", text:"FortiGate must enable rating for the FortiManager IP in server-list."},
+      {letter:"B", text:"FortiManager and FortiGate have different IPS database versions."},
+      {letter:"C", text:"The admin must enable IPv6 connections for FortiGuard services on FortiManager."},
+      {letter:"D", text:"Enable fortiguard-anycast option for signatures from local FDS."}
+    ],
+    answer: ["B"],
+    explanation: "Each side tracks its own IPS DB version. If FortiGate's IPS engine/database hasn't been updated to match FortiManager, signatures referenced by a new policy will be unrecognized. Reference: Lesson 08, pp. 289–290."
+  },
+  {
+    stem: "Which is recommended when managing a high volume of logs in your network?",
+    options: [
+      {letter:"A", text:"Store logs on FortiManager and use FortiView."},
+      {letter:"B", text:"Add and manage FortiAnalyzer from FortiManager."},
+      {letter:"C", text:"Enable advanced ADOM mode on FortiManager."},
+      {letter:"D", text:"Forward logs from FortiAnalyzer to FortiManager daily."}
+    ],
+    answer: ["B"],
+    explanation: "FortiManager's manual FortiAnalyzer features cap at ~150 logs/sec, license is non-stackable, and HA is unsupported in that mode. Use a dedicated FortiAnalyzer for real volume. Reference: Lesson 01, p. 11 (FortiAnalyzer integration overview)."
+  },
+  {
+    stem: "Pushing a NetFlow CLI script through a FortiManager policy package errors with: '[line 4] > config sys interface [parameter(s) invalid. detail: object unrecognized]'. How to fix it?",
+    options: [
+      {letter:"A", text:"Make sure the script user has full access to the VDOM."},
+      {letter:"B", text:"Run the script on the device database."},
+      {letter:"C", text:"Use metadata variables if the script uses VDOMs."},
+      {letter:"D", text:"Create a normalized interface on the policy layer before running the script."}
+    ],
+    answer: ["B"],
+    explanation: "config sys interface is device-level CLI and isn't valid against the policy-package database. Run the script against the device database (or remote CLI) instead. Reference: Lesson 04, pp. 141, 146."
+  },
+  {
+    stem: "What is the best explanation of how FortiManager helps with mass provisioning?",
+    options: [
+      {letter:"A", text:"It upgrades the OS of each FortiGate device."},
+      {letter:"B", text:"It provides local FortiGuard Distribution Server (FDS) services."},
+      {letter:"C", text:"It uses templates to configure the same settings on many devices simultaneously."},
+      {letter:"D", text:"It sends email alerts when new devices connect."}
+    ],
+    answer: ["C"],
+    explanation: "Provisioning templates (CLI, system, IPsec, SD-WAN, BGP, etc.) let you define a setting once and push it to many FortiGates at once. Reference: Lesson 03, pp. 76–77."
+  },
+  {
+    stem: "What is the purpose of ADOM revisions?",
+    options: [
+      {letter:"A", text:"Find unused, duplicate, and unnecessary firewall policies and objects."},
+      {letter:"B", text:"Show specific changes in a policy package when it is installed."},
+      {letter:"C", text:"Compare previous snapshots of the policy package and ADOM-level objects with the device-level database."},
+      {letter:"D", text:"Save the current state of all policy packages and objects for an ADOM."}
+    ],
+    answer: ["D"],
+    explanation: "ADOM revisions are point-in-time snapshots of policy packages and objects in the ADOM, used as restore points. Reference: Lesson 05, p. 189."
+  },
+  {
+    stem: "Install preview shows config blocks for system central-management (set server-type update rating) and a vpn certificate ca named root_CA3. If you continue, what two things will happen? (Choose two)",
+    exhibit: "Preview shows: config system central-management with set server-type update rating, and config vpn certificate ca with edit 'root_CA3'.",
+    options: [
+      {letter:"A", text:"FortiGate can use FortiManager firmware templates to upgrade firmware and ratings."},
+      {letter:"B", text:"FortiGate can contact FortiManager (acting as FDS) for FortiGuard updates."},
+      {letter:"C", text:"FortiGate will use the root_CA3 certificate in firewall address objects or policies."},
+      {letter:"D", text:"FortiManager will install the root_CA3 certificate to authenticate the FGFM tunnel."}
+    ],
+    answer: ["B","D"],
+    explanation: "set server-type update rating points the FortiGate at FortiManager as its rating/update server. The CA cert is used to authenticate the FGFM (FortiGate↔FortiManager) tunnel. Reference: Lesson 03, p. 104; Lesson 08, p. 301."
+  },
+  {
+    stem: "Meta Fields tab shows ExternalSubnet and InternalSubnet under Firewall Address. Which operation can you perform with these?",
+    options: [
+      {letter:"A", text:"Add them to objects as custom attributes."},
+      {letter:"B", text:"Export them to be used in other ADOMs."},
+      {letter:"C", text:"Use them as variables in scripts."},
+      {letter:"D", text:"Invoke them using the $ character."}
+    ],
+    answer: ["D"],
+    explanation: "Meta fields are referenced as $fieldname in scripts, templates, and CLI snippets. Reference: Lesson 05, pp. 170–172."
+  },
+  {
+    stem: "Push updates are failing on a FortiGate device located behind a NAT. Which two settings should the admin check? (Choose two)",
+    options: [
+      {letter:"A", text:"Make sure the NAT device IP and the correct ports are configured on FortiManager."},
+      {letter:"B", text:"Make sure FortiGuard updates and web service are enabled on the FortiGuard service interface."},
+      {letter:"C", text:"Make sure a virtual IP and the correct ports are configured on the NAT device."},
+      {letter:"D", text:"Make sure the Bind-to-IP option is set to the VIP from the NAT device."}
+    ],
+    answer: ["A","C"],
+    explanation: "FortiManager must know where to send the push (NAT VIP + port), and the NAT box needs a port-forward / VIP that maps inbound traffic to the real FortiGate. Reference: Lesson 07, p. 229."
+  },
+  {
+    stem: "An IPsec VPN script via 'Remote FortiGate Directly' fails with: 'config vpn ipsec phase2-interface [parameter(s) invalid. detail: object mismatch]'. How to resolve?",
+    options: [
+      {letter:"A", text:"Add the end command after the phase1-interface configuration block."},
+      {letter:"B", text:"Use IPsec templates to deploy provisioning templates."},
+      {letter:"C", text:"Add a second config vpn ipsec phase2-interface block without linking to phase1."},
+      {letter:"D", text:"Run the script using the policy package or ADOM database method."}
+    ],
+    answer: ["A"],
+    explanation: "Phase2 references phase1. If phase1's config block isn't closed with end, phase2 can't bind to a recognized phase1 → object mismatch. Reference: Lesson 04, pp. 146–147."
+  },
+  {
+    stem: "FortiGate-HQ has VDOMs root, HR, and Facilities, currently in FortiManager ADOM Site1. Admin tries to move VDOM HR to ADOM Site2 but it fails. Why?",
+    options: [
+      {letter:"A", text:"FortiGate-HQ must be managed under the FortiManager root ADOM."},
+      {letter:"B", text:"The admin must have full access in the device layer of FortiGate-HQ VDOM-root."},
+      {letter:"C", text:"FortiManager is in ADOM normal mode, which does not allow VDOMs to be managed separately."},
+      {letter:"D", text:"The admin must delete and re-add the FortiGate-HQ device using the Add Device wizard before moving the VDOM."}
+    ],
+    answer: ["C"],
+    explanation: "Normal mode keeps the whole device (all VDOMs) in one ADOM. Advanced ADOM mode is required to assign individual VDOMs to different ADOMs. Reference: Lesson 03, p. 99; Lesson 05, p. 190."
+  },
+  {
+    stem: "FortiManager is behind NAT (VIP 100.65.0.120, internal 10.0.13.120). The admin configured 'set mgmt-addr 100.65.0.120'. During discovery of a FortiGate, what IP(s) does FortiManager set on the FortiGate?",
+    exhibit: "FortiManager 10.0.13.120/24 NATed to VIP 100.65.0.120; firewall WAN 100.65.0.101; FortiGate 100.65.0.111/24.",
+    options: [
+      {letter:"A", text:"Both 100.65.0.120 and 10.0.13.120."},
+      {letter:"B", text:"Both 100.65.0.120 and 100.65.0.101."},
+      {letter:"C", text:"100.65.0.101 only."},
+      {letter:"D", text:"100.65.0.120 only."}
+    ],
+    answer: ["D"],
+    explanation: "When mgmt-addr is set, FortiManager advertises ONLY that single public/NATed IP to managed FortiGates. The internal IP is hidden; the firewall's WAN IP isn't FortiManager's address. Reference: Lesson 07, p. 228."
+  },
+  {
+    stem: "FortiManager isn't pushing BGP peer changes to a FortiGate. Most likely reason?",
+    options: [
+      {letter:"A", text:"The admin must run a sanity check on FortiManager."},
+      {letter:"B", text:"FortiGate has a BGP template assigned on the FortiManager database."},
+      {letter:"C", text:"Use the Install Wizard and select 'Install device settings only' to push BGP."},
+      {letter:"D", text:"FortiGate firmware version differs from the FortiManager ADOM version."}
+    ],
+    answer: ["B"],
+    explanation: "When a feature is owned by a provisioning template, the template is the source of truth — manual edits in the device DB are ignored or overwritten on the next template apply. Reference: Lesson 03, pp. 76, 89; Lesson 04, pp. 122, 130."
+  },
+  {
+    stem: "Company policy: a revision is created before each change install and held for 90 days. The past 3 months produced unused policies and duplicate objects. Admin plans to upgrade FortiGates and then upgrade the ADOM 7.4 → 7.6. How to avoid slow ADOM upgrades?",
+    options: [
+      {letter:"A", text:"Check and repair the global configuration database before upgrading."},
+      {letter:"B", text:"Export firewall policies, delete them on the ADOM, reimport after upgrading."},
+      {letter:"C", text:"Find unused firmware templates, then delete them before upgrading."},
+      {letter:"D", text:"Limit ADOM revisions before upgrading."}
+    ],
+    answer: ["D"],
+    explanation: "More ADOM revisions = more system resources + longer upgrade. Prune within retention policy before kicking off the upgrade. Reference: Lesson 05, p. 189."
+  },
+  {
+    stem: "Import wizard for HQ-NGFW-1 shows: port2→LAN (Per-Device), port4→Port4 (Per-Platform), port6→port6 (Per-Platform). What can you conclude?",
+    exhibit: "Default ADOM-layer object settings; the wizard mapped device interfaces to normalized interfaces on import.",
+    options: [
+      {letter:"A", text:"The admin must select Per-Platform for all interfaces."},
+      {letter:"B", text:"The admin must manually create port4 on the ADOM layer first."},
+      {letter:"C", text:"FortiManager will create LAN, port4, and port6 as normalized interfaces at the ADOM layer."},
+      {letter:"D", text:"FortiGate may not work as expected if all objects aren't imported."}
+    ],
+    answer: ["C"],
+    explanation: "The import wizard creates normalized (dynamic) interfaces in the ADOM and maps each device interface to one. Per-Device tightly couples one device's interface; Per-Platform shares across the same model. Reference: Lesson 05, pp. 165, 179."
+  },
+  {
+    stem: "diagnose dvm device list shows OID 262 = HQ-NGFW as fmgfaz-model with pkg:[never-installed]. Admin runs 'diagnose test deploymanager reloadconf 262' and gets 'Configuration file import error'. Why?",
+    options: [
+      {letter:"A", text:"The admin must use the FortiGate name instead of the ID."},
+      {letter:"B", text:"The admin recently added FortiGate HQ-NGFW as a model device."},
+      {letter:"C", text:"FortiManager requires the FortiGate serial number, not the ID."},
+      {letter:"D", text:"FortiManager doesn't support FortiOS 7.0."}
+    ],
+    answer: ["B"],
+    explanation: "A model device is a placeholder for a FortiGate that hasn't yet connected (conn:unknown, fmgfaz-model). reloadconf must retrieve a real config from a live device — there's nothing to pull from yet. Reference: Lesson 03, p. 91; Lesson 07, p. 262."
+  },
+  {
+    stem: "An admin must create a policy and install it on a FortiGate within an ADOM in backup mode. How?",
+    options: [
+      {letter:"A", text:"Use the Install Wizard located on the device manager."},
+      {letter:"B", text:"Enable workflow mode to allow policy creation and approval."},
+      {letter:"C", text:"Make sure ADOM and FortiGate firmware versions match and use the ADOM policy package."},
+      {letter:"D", text:"Use a FortiManager script to apply the configuration changes."}
+    ],
+    answer: ["D"],
+    explanation: "Backup-mode ADOMs don't manage policies through the Install Wizard — they only store device configurations. Use a script targeted at the device. Reference: Lesson 04, p. 141 (script targets)."
+  },
+  {
+    stem: "Pushing a FortiToken Mobile assignment to user HR_user on HQ-NGFW-1 fails with errors like 'user local HR_user could not be found at device' and similar for the FortiToken. How to fix?",
+    options: [
+      {letter:"A", text:"Use a user-local meta field to assign FortiToken."},
+      {letter:"B", text:"Use a valid FortiToken that exists on HQ-NGFW-1."},
+      {letter:"C", text:"Use a metadata variable to assign the same FortiToken to multiple users."},
+      {letter:"D", text:"Use per-device mapping to assign the FortiToken to HQ-NGFW-1."}
+    ],
+    answer: ["B"],
+    explanation: "FortiTokens are entitlements that must already be present on the target FortiGate's local token list. The CLI error confirms the token isn't on the device. Reference: FortiToken concept covered in earlier lessons."
+  },
+  {
+    stem: "Output of 'diagnose dvm device list' shows: STATUS dev-db: not modified; conf: in sync; cond: pending; dm: installed; conn: up; template:[modified]default; pkg:[imported]BR1-FGT-1. Which two statements are true? (Choose two)",
+    options: [
+      {letter:"A", text:"The latest revision history does not match the device-level database."},
+      {letter:"B", text:"Configuration changes have been installed on FortiGate, updating policy and device-level DB."},
+      {letter:"C", text:"The system template default will override device-level DB configurations."},
+      {letter:"D", text:"Revision ID 188 matches the FortiManager policy database."}
+    ],
+    answer: ["B","C"],
+    explanation: "dm:installed and pkg:[imported] indicate an install completed. template:[modified] indicates the system template has pending changes that, on next install, override the device-level DB. Reference: Lesson 04, p. 116; Lesson 03, pp. 76–77."
+  },
+  {
+    stem: "Install fails with 'error 42 - entry not exist. detail: Dynamic interface \"LAN\" mapping undefined for device HQ-NGFW-1'. How to resolve?",
+    options: [
+      {letter:"A", text:"Create a per-device mapping for the LAN interface."},
+      {letter:"B", text:"Use a metadata variable to dynamically assign an interface."},
+      {letter:"C", text:"Use the API to assign a system template interface for the model."},
+      {letter:"D", text:"Replace LAN with lan1, supported by the model."}
+    ],
+    answer: ["A"],
+    explanation: "A normalized (dynamic) interface like LAN needs a per-device mapping that ties it to a real interface on each FortiGate. Reference: Lesson 05, pp. 164–165."
+  },
+  {
+    stem: "Admin replaces source LAN interface in policy ID 2 on a FortiGateRugged-70F; install fails with the same dynamic-interface error. How to resolve?",
+    options: [
+      {letter:"A", text:"Create a per-device mapping for the LAN interface."},
+      {letter:"B", text:"Use a metadata variable."},
+      {letter:"C", text:"Use the API to assign a system template interface for the FortiGateRugged-70F."},
+      {letter:"D", text:"Replace LAN with lan1 (supported by FortiGateRugged-70F)."}
+    ],
+    answer: ["A"],
+    explanation: "Same fix as before — add a per-device mapping for the LAN normalized interface to the actual interface on the device. Replacing LAN with lan1 (D) defeats the model-portability the normalized interface is for. Reference: Lesson 05, pp. 164–165."
+  },
+  {
+    stem: "Admin reinstalls central policy package on BR1-FGT-1; targets show BR1-FGT-1 with a different policy package than Central. What should the admin do?",
+    options: [
+      {letter:"A", text:"Assign only one policy package — FortiManager doesn't allow more than one per device."},
+      {letter:"B", text:"Import the policy package to change the unknown status."},
+      {letter:"C", text:"Use the Install Wizard to install the central policy package on BR1-FGT-1."},
+      {letter:"D", text:"First resolve the modified status in the configuration and provisioning templates."}
+    ],
+    answer: ["C"],
+    explanation: "When a device currently has a different policy package assigned, reassign and push the central package via the Install Wizard, which lets you select the package and install targets explicitly. Reference: Lesson 05, pp. 162, 182–184."
+  },
+  {
+    stem: "After correcting a policy-package config issue, you want to prevent admins from repeating the mistake. Which approach best meets this need?",
+    options: [
+      {letter:"A", text:"Configure a TCL script to run locally on FortiManager for each FortiGate."},
+      {letter:"B", text:"Restrict admins via an admin profile from viewing revision history."},
+      {letter:"C", text:"Enable change notes to require admins to add a note when changing object configurations."},
+      {letter:"D", text:"Enable a workflow requiring approval before installing policy packages on any FortiGate."}
+    ],
+    answer: ["D"],
+    explanation: "Workflow mode forces every change through review/approval before install — exactly the control that prevents a single admin from repeating a faulty change unsupervised. Reference: Lesson 05, pp. 197–202."
+  },
+  {
+    stem: "Service provider assigned a global policy package to a customer ADOM My_ADOM. Customer admin has access only to My_ADOM. How can the customer edit the global header policy?",
+    options: [
+      {letter:"A", text:"Enable workspace mode on the global ADOM."},
+      {letter:"B", text:"Enable workflow mode on the global ADOM and My_ADOM."},
+      {letter:"C", text:"The service provider unlocks the global policy from the global ADOM."},
+      {letter:"D", text:"The customer cannot edit the global header policy — only the service provider can, from the global ADOM."}
+    ],
+    answer: ["D"],
+    explanation: "Global header/footer policies live in the Global Database ADOM. Editing them requires access to that ADOM. A customer admin scoped to My_ADOM has no path. Reference: Lesson 06, pp. 211, 215."
+  },
+  {
+    stem: "Import config report from Remote-FortiGate shows: firewall address all (oid 2309) SKIPPED DUPLICATE; firewall address REMOTE_SUBNET FAIL (interface binding fail); firewall policy 1 FAIL (interface binding contradiction). What can you conclude?",
+    options: [
+      {letter:"A", text:"FortiManager doesn't support per-device mapping for firewall addresses."},
+      {letter:"B", text:"A new policy package named Remote-FortiGate_root will appear in the FortiManager ADOM database."},
+      {letter:"C", text:"FortiManager will change REMOTE_SUBNET to match Remote-FortiGate's interface mapping."},
+      {letter:"D", text:"FortiManager will create a new firewall address REMOTE_SUBNET in the ADOM database."}
+    ],
+    answer: ["B"],
+    explanation: "A device import always creates a new policy package in the ADOM database (named after the device/VDOM), even when individual objects fail. The duplicate 'all' is skipped; REMOTE_SUBNET and policy 1 fail binding so they are not created. Reference: Lesson 05, p. 181; Lesson 07, pp. 263–264."
+  },
+  {
+    stem: "TCL install log fails with 'Attribute ldap-server MUST be set' and 'value parse error before student'. What can you conclude?",
+    options: [
+      {letter:"A", text:"Policy ID 2 is installed in the disabled state."},
+      {letter:"B", text:"Policy ID 2 will not be installed."},
+      {letter:"C", text:"Policy ID 2 is installed without a source address."},
+      {letter:"D", text:"Policy ID 2 is installed without the remote user student."}
+    ],
+    answer: ["B"],
+    explanation: "Script-driven installs are atomic per command. A missing required attribute and an unresolvable user reference cause the policy creation to abort. No partial install. Reference: Lesson 04, pp. 142, 149."
+  },
+  {
+    stem: "An admin opens revision history and reverts to a previous version. What does this action do to the current device configuration?",
+    options: [
+      {letter:"A", text:"Triggers Unknown DB status; admin must import the policy package to sync."},
+      {letter:"B", text:"Triggers Conflict status if a provisioning template is in use; admin must install changes."},
+      {letter:"C", text:"Reverts both device-level and policy-layer databases."},
+      {letter:"D", text:"Modifies the device-level database."}
+    ],
+    answer: ["D"],
+    explanation: "Revision history is a device-level snapshot. Reverting overwrites FortiManager's device-level DB with the chosen revision. Policy layer is untouched. The FortiGate itself only changes after the next install. Reference: Lesson 04, p. 135."
+  },
+  {
+    stem: "An admin moved a FortiGate to a new ADOM but cannot see the policy/object configurations. What should they do?",
+    options: [
+      {letter:"A", text:"Use ADOM sync to restore the missing configurations."},
+      {letter:"B", text:"Use ADOM shared objects to restore all missing data."},
+      {letter:"C", text:"Reset the device and add it to the new ADOM again."},
+      {letter:"D", text:"Import the policy package manually using the Import Configuration wizard."}
+    ],
+    answer: ["D"],
+    explanation: "Policy packages and shared objects do not migrate with a device move. Re-import them into the destination ADOM. Reference: Lesson 05, p. 190."
+  },
+  {
+    stem: "Policy package status of HQ-NGFW-1 shows 'Never Installed'. What does this mean?",
+    options: [
+      {letter:"A", text:"Policies haven't been retrieved from the HQ-NGFW-1 device-level DB on FortiManager."},
+      {letter:"B", text:"The policy package was never imported to the revision history after registration."},
+      {letter:"C", text:"Firewall policies were created/changed in the ADOM and need to be installed on HQ-NGFW-1 for the first time."},
+      {letter:"D", text:"Firewall policies exist only in the HQ-NGFW-1 device-level DB and no policy package is assigned."}
+    ],
+    answer: ["C"],
+    explanation: "'Never Installed' means the policy package exists in the ADOM but has never been pushed to that FortiGate. Reference: Lesson 05, pp. 176–177."
+  },
+  {
+    stem: "FortiManager is upgraded to the latest version with workspace mode (per-ADOM) enabled, but the ADOM versions did not change. Why?",
+    options: [
+      {letter:"A", text:"A FortiManager process is stuck and blocking the ADOM upgrade."},
+      {letter:"B", text:"A user had all ADOMs locked before the upgrade, blocking them from being upgraded."},
+      {letter:"C", text:"FortiManager does not automatically upgrade ADOMs after a firmware upgrade."},
+      {letter:"D", text:"The admin did not run the database integrity check before performing the upgrade."}
+    ],
+    answer: ["C"],
+    explanation: "Existing ADOMs are not automatically upgraded when FortiManager firmware is upgraded. The ADOM upgrade is a separate, manual step. Reference: Lesson 05, p. 191."
+  },
+  {
+    stem: "Both FortiManager and FortiGate are behind NAT devices. Two expected results during operation? (Choose two)",
+    options: [
+      {letter:"A", text:"FortiGate is discovered by FortiManager through the FortiGate NATed IP address."},
+      {letter:"B", text:"During discovery, the FortiManager NATed IP is set by default on FortiGate."},
+      {letter:"C", text:"FortiGate can announce itself only if FortiManager's non-NATed IP is configured on FortiGate under central management."},
+      {letter:"D", text:"If the FGFM tunnel is torn down, FortiManager will try to re-establish the FGFM tunnel."}
+    ],
+    answer: ["A","D"],
+    explanation: "FortiManager reaches FortiGate via the FortiGate's NAT VIP (A), and FortiManager continues to attempt FGFM reconnection on tunnel loss (D). FortiGate needs FortiManager's NATed (public) IP, not the non-NATed one. Reference: Lesson 07, pp. 229–230."
+  },
+  {
+    stem: "An admin created a new global policy package that includes both header and footer policies. Two things to know before deploying it to ADOM2? (Choose two)",
+    options: [
+      {letter:"A", text:"They can promote ADOM2 objects to global objects."},
+      {letter:"B", text:"They can assign the global policy package to all or selected policy packages within ADOM2."},
+      {letter:"C", text:"They must install from the ADOM2 layer to FortiGate when using 'Automatically install policies to ADOM devices'."},
+      {letter:"D", text:"They can synchronize policy packages by importing from the ADOM2 policy package into the global ADOM policy package."}
+    ],
+    answer: ["B","C"],
+    explanation: "Global policy packages can be scoped to specific or all packages in ADOM2 (B). Install path is from the ADOM layer downward (C). Globals don't import from ADOM, and object-promotion isn't part of deployment. Reference: Lesson 06, p. 214."
+  },
+  {
+    stem: "Which two statements about the integrity of databases on FortiManager are correct? (Choose two)",
+    options: [
+      {letter:"A", text:"'diagnose cdb check adom-integrity' can correct issues related to locked devices."},
+      {letter:"B", text:"'diagnose dvm check-integrity' attempts to fix a corrupted file system."},
+      {letter:"C", text:"Scheduled backups run database integrity commands automatically."},
+      {letter:"D", text:"You should fix all database integrity issues before performing a script."},
+      {letter:"E", text:"Not following the correct upgrade path may cause inconsistencies in the databases."}
+    ],
+    answer: ["D","E"],
+    explanation: "Integrity issues must be cleared before running scripts (D), and a skipped or out-of-order upgrade path leads to schema/data drift between databases (E). Reference: Lesson 07, pp. 248–250."
+  },
+  {
+    stem: "Which two outcomes apply to ADOM revisions? (Choose two)",
+    options: [
+      {letter:"A", text:"ADOM revisions can save the current state of all policy packages and objects for an ADOM."},
+      {letter:"B", text:"ADOM revisions do not increase the size of configuration backups."},
+      {letter:"C", text:"ADOM revisions can save the current state of the entire ADOM."},
+      {letter:"D", text:"ADOM revisions appear in the Install Policy & Package Settings section of the install wizard."}
+    ],
+    answer: ["A","D"],
+    explanation: "A is the textbook definition. D reflects the option to create an ADOM revision as part of an install. B is wrong — revisions add to backup size. C overstates 'entire ADOM'. Reference: Lesson 05, pp. 183, 189."
+  },
+  {
+    stem: "Which FortiGate configuration setting is part of an ADOM-level database on FortiManager?",
+    options: [
+      {letter:"A", text:"Security profiles"},
+      {letter:"B", text:"Routing"},
+      {letter:"C", text:"NSX-T service template"},
+      {letter:"D", text:"SNMP"}
+    ],
+    answer: ["A"],
+    explanation: "The ADOM-level (policy/objects) DB holds firewall policies, security profiles (AV, IPS, web filter, app control, DLP), addresses, services, schedules. Routing, NSX-T service templates, and SNMP live in the device-level DB. Reference: Lesson 05, p. 160; Lesson 04, p. 114."
+  },
+  {
+    stem: "A FortiManager script is created with Type=CLI Script and Run script on=Device Database. The script defines a router prefix-list. Which two outcomes occur when the script runs? (Choose two)",
+    exhibit: "Create New Script dialog with Run script on = Device Database; CLI defines config router prefix-list with permit/deny rules.",
+    options: [
+      {letter:"A", text:"The device's Config Status will be marked as Modified."},
+      {letter:"B", text:"Script history shows the script was successfully installed on the remote FortiGate."},
+      {letter:"C", text:"Successful execution against the Device Database creates a new revision history entry."},
+      {letter:"D", text:"The administrator must use the Install Wizard to push these changes to the managed device."}
+    ],
+    answer: ["A","D"],
+    explanation: "Running a script against the Device Database changes the FortiManager-side device DB only — the FortiGate itself is untouched until installed. Config Status flips to Modified (A) and the Install Wizard is required to push the change (D). No revision is created at this stage; revisions are created on install/retrieve. Reference: Lesson 04, pp. 130, 141."
+  },
+  {
+    stem: "Based on the Shared_Package installation targets shown in the exhibit, which conclusion is correct?",
+    exhibit: "Device Manager shows Managed FortiGate (4) including ISFW (root, Student, Trainer); Shared_Package Installation Targets list Local-FortiGate, ISFW, root [NAT] (Management), Trainer [NAT], Student [NAT].",
+    options: [
+      {letter:"A", text:"The administrator must retrieve Local-FortiGate's configuration to sync with the Security Fabric group."},
+      {letter:"B", text:"Policy sequence #1 will be installed on the ISFW root [NAT] and Trainer [NAT] VDOMs."},
+      {letter:"C", text:"Policy sequence #3 must list devices or VDOMs in the Install On column or it will produce errors."},
+      {letter:"D", text:"The global policy package will be inserted at the top of the ISFW policy package."}
+    ],
+    answer: ["B"],
+    explanation: "Installation targets dictate which devices/VDOMs receive a given policy. With Shared_Package targets including ISFW root [NAT] and Trainer [NAT], policy sequence #1 will install onto those VDOMs. Reference: Lesson 05, pp. 162–163."
+  },
+  {
+    stem: "After running a reinstall on the policy package, the Revision Diff shows no comment difference for policy ID 1. Why didn't FortiManager add the install comment to ID 1?",
+    exhibit: "Configuration Revision History view with revision 6 selected; Device Revision Diff dialog comparing two revisions of the firewall policy.",
+    options: [
+      {letter:"A", text:"The reinstall did not generate any change for policy ID 1."},
+      {letter:"B", text:"The administrator must re-import the firewall policies to refresh the package."},
+      {letter:"C", text:"The Install Wizard had to run the reinstall package."},
+      {letter:"D", text:"Revision Diff only shows what changed; the change still needs to be installed."}
+    ],
+    answer: ["A"],
+    explanation: "Install comments are added against an object only when that object actually changes during install. If the reinstall produced no real change for policy ID 1, no comment is appended. Reference: Lesson 04, pp. 132–133."
+  },
+  {
+    stem: "What lets FortiManager run CLI scripts on managed FortiGate devices without prompting for SSH authentication every time?",
+    options: [
+      {letter:"A", text:"FortiGate devices using the legacy login method."},
+      {letter:"B", text:"The secure management tunnel between FortiManager and the FortiGate (FGFM)."},
+      {letter:"C", text:"The script set to run via the 'Remote FortiGate Directly (via CLI)' option."},
+      {letter:"D", text:"The script targeting the FortiManager device database."}
+    ],
+    answer: ["B"],
+    explanation: "FGFM is the authenticated, persistent management tunnel between FortiManager and managed FortiGates. Once it's up, FortiManager rides that tunnel to push CLI without re-authenticating per session. Reference: Lesson 03, p. 104."
+  },
+  {
+    stem: "An admin assigned the Training global policy package to the Branches package in ADOM1, then created a new package called Remotes in ADOM1. How does the admin sync the Training global package with the Remotes package?",
+    options: [
+      {letter:"A", text:"Manually add and assign the Remotes package to the Training global policy package."},
+      {letter:"B", text:"Use the 'automatically install policies to ADOM devices' option."},
+      {letter:"C", text:"Assign the Training global policy package to the Remotes policy package."},
+      {letter:"D", text:"Unassign the Training global package and reassign it to all policy packages within ADOM1."}
+    ],
+    answer: ["C"],
+    explanation: "Global policy packages are assigned per ADOM policy package. To extend the Training global policies to the new Remotes package, assign it directly — no need to unassign elsewhere. Reference: Lesson 06, p. 214."
+  },
+  {
+    stem: "The import report shows the profile-protocol-options object named 'default' as DUPLICATE. How did FortiManager treat it?",
+    exhibit: "Import log from BR1-FGT-1 showing many SKIPPED entries with reason DUPLICATE; profile-protocol-options name=default oid=3491 marked DUPLICATE.",
+    options: [
+      {letter:"A", text:"FortiManager removed the duplicate entry from its database."},
+      {letter:"B", text:"FortiManager added a new service category to its database."},
+      {letter:"C", text:"FortiManager left its database value unchanged."},
+      {letter:"D", text:"FortiManager updated the duplicate value inside the FortiGate database."}
+    ],
+    answer: ["C"],
+    explanation: "DUPLICATE = an object with the same name already exists in the ADOM. FortiManager skips the import for that object and leaves the existing ADOM value untouched. Reference: Lesson 05, p. 181."
+  },
+  {
+    stem: "The Policy & Objects view shows the Remote-FortiGate package with a closed lock. Which two statements are true? (Choose two)",
+    exhibit: "Policy Packages list shows Local-FortiGate_root, a locked Remote-FortiGate package, and default.",
+    options: [
+      {letter:"A", text:"An administrator can place a lock on the Local-FortiGate_root policy package."},
+      {letter:"B", text:"The administrator made a snapshot of the Remote-FortiGate package."},
+      {letter:"C", text:"ADOM workspace mode on this FortiManager is enabled (workspace or workflow)."},
+      {letter:"D", text:"The FortiManager is operating in workflow mode."}
+    ],
+    answer: ["A","C"],
+    explanation: "Locks only exist when workspace (or workflow) mode is enabled — that's why C is true. Once it's enabled, any unlocked package (Local-FortiGate_root) can also be locked by an admin (A). The icon is a lock, not a snapshot, and workflow specifically isn't required — workspace mode also produces locks. Reference: Lesson 05, pp. 194, 196."
+  },
+  {
+    stem: "CLI scripts are failing on some FortiGate devices because they run different FortiOS versions. Which two approaches fix this? (Choose two)",
+    options: [
+      {letter:"A", text:"Build separate ADOMs per FortiOS version."},
+      {letter:"B", text:"Run the CLI scripts only on devices with the older firmware."},
+      {letter:"C", text:"Add conditional commands to the script for each FortiOS version."},
+      {letter:"D", text:"Create version-specific CLI script groups and assign each to the matching devices."}
+    ],
+    answer: ["A","D"],
+    explanation: "FortiOS CLI syntax differs between versions, so a single ADOM containing mixed versions causes script-syntax mismatches. Best practice: separate ADOMs per firmware version (A) and version-specific scripts targeted at the right devices (D). Reference: Lesson 04, p. 144; Lesson 05, p. 191."
+  },
+  {
+    stem: "A secondary FortiManager in a manual HA group has failed. What step is required to bring the cluster back to a healthy state?",
+    options: [
+      {letter:"A", text:"Nothing — FortiManager HA failover is transparent."},
+      {letter:"B", text:"Run a sanity check confirming HA heartbeats use TCP 5199."},
+      {letter:"C", text:"Manually promote one of the surviving secondaries to primary."},
+      {letter:"D", text:"Remove the peer IP of the failed unit from the primary's HA configuration."}
+    ],
+    answer: ["D"],
+    explanation: "In manual mode, the primary is still serving traffic when only a secondary fails. Cleaning up the failed peer means removing its peer IP from the primary's HA config so the cluster reflects the surviving members. Promotion (C) is for primary failure; transparent failover (A) is VRRP, not manual. Reference: Lesson 08, pp. 274–275."
+  },
+  {
+    stem: "From the FDS server-list output, how does this FortiManager retrieve antivirus and IPS updates?",
+    exhibit: "'diagnose fmupdate view-serverlist fds' output: Server Override Mode = Strict; entry 0 = 10.0.1.50:8890 (CLI override); entry 9 = fds1.fortinet.com (default).",
+    options: [
+      {letter:"A", text:"It uses every URL in the list that contains the fds hostname."},
+      {letter:"B", text:"It pulls updates from the server at IP 10.0.1.50."},
+      {letter:"C", text:"It connects to all FDNI servers via public FortiGuard sources."},
+      {letter:"D", text:"It connects to the public FortiGuard servers listed in the configuration."}
+    ],
+    answer: ["B"],
+    explanation: "Strict override mode forces FortiManager to use only the configured override server (10.0.1.50:8890). Default public FortiGuard entries are ignored while strict override is active. Reference: Lesson 08, pp. 291–292."
+  },
+  {
+    stem: "An admin is importing the BR1-FGT-1 policy package and is shown several object conflicts (Webfilter Profile, profile-protocol-options, SSL/SSH-Profile — all named 'default'/'no-inspection'). Best conclusion?",
+    exhibit: "Import Device > Object Conflicts dialog: attribute-level differences such as ports 443, quic action inspect/bypass.",
+    options: [
+      {letter:"A", text:"BR1-FGT-1 doesn't support the SSL/SSH profile when HTTPS is on port 443."},
+      {letter:"B", text:"FortiOS version on BR1-FGT-1 doesn't match the FortiManager ADOM firmware version, which produces these default-profile differences."},
+      {letter:"C", text:"The profile-protocol-options 'default' is the only profile whose change won't materially affect either side."},
+      {letter:"D", text:"FortiManager has a different FortiGuard database than BR1-FGT-1 for the QUIC protocol."}
+    ],
+    answer: ["B"],
+    explanation: "Default profile attributes evolve between FortiOS versions (e.g. QUIC action). When the FortiGate's FortiOS doesn't match the ADOM version, importing produces these attribute-level conflicts on built-in 'default' profiles. Aligning versions clears them. Reference: Lesson 05, pp. 178–181, 191; Lesson 07, p. 265."
+  },
+  {
+    stem: "An admin runs 'config system global → set workspace-mode normal'. Which two outcomes follow? (Choose two)",
+    exhibit: "CLI: config system global / set workspace-mode normal / end.",
+    options: [
+      {letter:"A", text:"A single administrator can hold locks on more than one ADOM simultaneously."},
+      {letter:"B", text:"Several administrators can lock and edit different ADOMs at the same time."},
+      {letter:"C", text:"Every change must be approved before it can be installed on a device."},
+      {letter:"D", text:"Concurrent read/write access to a single ADOM is no longer allowed."}
+    ],
+    answer: ["B","D"],
+    explanation: "workspace-mode normal turns on locking for every ADOM. Different admins can each lock different ADOMs in parallel (B), but no two admins can hold read/write on the same ADOM at the same time (D). Approval-required behavior is workflow mode, not workspace. Reference: Lesson 05, pp. 194–196."
+  },
+  {
+    stem: "A script is created with Run script on = 'Remote FortiGate Directly (via CLI)' to configure IPsec phase1, system interface, and BGP. What two things happen when it runs? (Choose two)",
+    exhibit: "Create New Script dialog: Type CLI Script, Run on = Remote FortiGate Directly via CLI; script configures vpn ipsec phase1-interface, system interface, router bgp, neighbor-group.",
+    options: [
+      {letter:"A", text:"FortiManager shows a CLI preview before sending commands to the FortiGate."},
+      {letter:"B", text:"FortiManager records a new revision history entry."},
+      {letter:"C", text:"FortiGate auto-updates FortiManager's device-level database."},
+      {letter:"D", text:"You must push the changes through the Install Wizard."}
+    ],
+    answer: ["B","C"],
+    explanation: "Remote-CLI scripts apply commands directly on the FortiGate. After the change, FortiManager auto-retrieves the modified config (C), which generates a new revision (B). No Install Wizard is needed because the change already landed via CLI. Reference: Lesson 04, pp. 130, 141, 146."
+  },
+  {
+    stem: "A Training ADOM is restricted to FortiGate devices. The admin adds the root FortiGate of a Security Fabric group. What happens to the downstream Security Fabric devices?",
+    options: [
+      {letter:"A", text:"They are authorized automatically."},
+      {letter:"B", text:"They appear under the Managed FortiGate section of the root ADOM."},
+      {letter:"C", text:"They appear inside the root ADOM but are unauthorized until the admin authorizes them."},
+      {letter:"D", text:"They must be added manually through the Add Device wizard."}
+    ],
+    answer: ["C"],
+    explanation: "When the Security Fabric root is added, FortiManager discovers the downstream devices but lists them as unauthorized. The admin must explicitly authorize each one before management proceeds. Reference: Lesson 03, p. 95."
+  }
+];
+
+// =========================================================================
+// State + UI
+// =========================================================================
+const STORAGE_KEY = 'fmg-quiz-state-v1';
+let order = QUESTIONS.map((_, i) => i);
+let current = 0;
+let state = {}; // { [origIdx]: { selected: ['A','B'], submitted: true, correct: true } }
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch (e) { state = {}; }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderSidebar() {
+  const list = document.getElementById('qlist');
+  list.innerHTML = '';
+  order.forEach((origIdx, displayIdx) => {
+    const btn = document.createElement('button');
+    btn.textContent = displayIdx + 1;
+    if (displayIdx === current) btn.classList.add('current');
+    const s = state[origIdx];
+    if (s && s.submitted) {
+      btn.classList.add(s.correct ? 'correct' : 'wrong');
+    }
+    btn.addEventListener('click', () => goTo(displayIdx));
+    list.appendChild(btn);
+  });
+
+  // score
+  let attempted = 0, correct = 0;
+  Object.values(state).forEach(s => {
+    if (s.submitted) {
+      attempted++;
+      if (s.correct) correct++;
+    }
+  });
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-attempted').textContent = attempted;
+  document.getElementById('s-total').textContent = QUESTIONS.length;
+}
+
+function renderQuestion() {
+  const origIdx = order[current];
+  const q = QUESTIONS[origIdx];
+  const s = state[origIdx] || { selected: [], submitted: false };
+
+  document.getElementById('progress').textContent = `Question ${current + 1} of ${order.length}`;
+  document.getElementById('title-progress').textContent = `Question ${current + 1} / ${order.length}`;
+
+  // Stem (with multi-answer pill if needed)
+  const multi = q.answer.length > 1;
+  const stemEl = document.getElementById('stem');
+  stemEl.innerHTML = '';
+  stemEl.appendChild(document.createTextNode(q.stem));
+  if (multi) {
+    const pill = document.createElement('span');
+    pill.className = 'pill';
+    pill.textContent = `Choose ${q.answer.length}`;
+    stemEl.appendChild(pill);
+  }
+
+  // Exhibit note
+  const exh = document.getElementById('exhibit-note');
+  if (q.exhibit) {
+    exh.hidden = false;
+    exh.textContent = 'Exhibit context: ' + q.exhibit;
+  } else {
+    exh.hidden = true;
+  }
+
+  // Options
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.options.forEach(opt => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = multi ? 'checkbox' : 'radio';
+    input.name = 'opt';
+    input.value = opt.letter;
+    input.checked = s.selected.includes(opt.letter);
+    if (s.submitted) input.disabled = true;
+    label.appendChild(input);
+    const txt = document.createElement('span');
+    txt.innerHTML = `<span class="letter">${opt.letter}.</span> ${opt.text}`;
+    label.appendChild(txt);
+
+    if (s.submitted) {
+      label.classList.add('disabled');
+      const isCorrect = q.answer.includes(opt.letter);
+      const userPicked = s.selected.includes(opt.letter);
+      if (isCorrect) label.classList.add('correct');
+      if (userPicked && !isCorrect) label.classList.add('incorrect');
+    }
+    opts.appendChild(label);
+  });
+
+  // Buttons
+  document.getElementById('submit').disabled = s.submitted;
+  document.getElementById('reveal').disabled = s.submitted;
+  document.getElementById('prev').disabled = current === 0;
+  document.getElementById('next').disabled = current === order.length - 1;
+
+  // Feedback
+  const fb = document.getElementById('feedback');
+  fb.innerHTML = '';
+  if (s.submitted) {
+    const wrap = document.createElement('div');
+    let cls, headline;
+    if (s.revealed) {
+      cls = 'correct';
+      headline = `Answer: ${q.answer.join(', ')}`;
+    } else if (s.correct) {
+      cls = 'correct';
+      headline = '✓ Correct';
+    } else {
+      cls = 'incorrect';
+      headline = `✗ Incorrect — Correct answer: ${q.answer.join(', ')}`;
+    }
+    wrap.className = 'feedback ' + cls;
+    const h = document.createElement('h3');
+    h.textContent = headline;
+    wrap.appendChild(h);
+    const p = document.createElement('p');
+    p.textContent = q.explanation;
+    wrap.appendChild(p);
+    fb.appendChild(wrap);
+  }
+}
+
+function getSelected() {
+  return Array.from(document.querySelectorAll('input[name=opt]:checked')).map(i => i.value);
+}
+
+function showHint(msg) {
+  const h = document.getElementById('hint');
+  h.textContent = msg;
+  h.style.display = 'block';
+  setTimeout(() => { h.style.display = 'none'; }, 3000);
+}
+
+function submit() {
+  const origIdx = order[current];
+  const q = QUESTIONS[origIdx];
+  const sel = getSelected();
+  if (sel.length === 0) {
+    showHint('Pick at least one option first, or click "Show Answer" to reveal it.');
+    return;
+  }
+  const correct =
+    sel.length === q.answer.length &&
+    sel.every(l => q.answer.includes(l));
+  state[origIdx] = { selected: sel, submitted: true, correct };
+  saveState();
+  renderSidebar();
+  renderQuestion();
+}
+
+function reveal() {
+  const origIdx = order[current];
+  state[origIdx] = { selected: [], submitted: true, correct: false, revealed: true };
+  saveState();
+  renderSidebar();
+  renderQuestion();
+}
+
+function goTo(idx) {
+  current = Math.max(0, Math.min(order.length - 1, idx));
+  renderSidebar();
+  renderQuestion();
+}
+
+document.getElementById('submit').addEventListener('click', submit);
+document.getElementById('reveal').addEventListener('click', reveal);
+document.getElementById('prev').addEventListener('click', () => goTo(current - 1));
+document.getElementById('next').addEventListener('click', () => goTo(current + 1));
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm('Reset all progress?')) return;
+  state = {};
+  saveState();
+  renderSidebar();
+  renderQuestion();
+});
+document.getElementById('shuffle').addEventListener('change', e => {
+  order = e.target.checked
+    ? shuffle(QUESTIONS.map((_, i) => i))
+    : QUESTIONS.map((_, i) => i);
+  current = 0;
+  renderSidebar();
+  renderQuestion();
+});
+
+// Allow selection on options to also check the input
+document.getElementById('options').addEventListener('click', e => {
+  // native label click already handles input; nothing else needed
+});
+
+// keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') goTo(current + 1);
+  if (e.key === 'ArrowLeft') goTo(current - 1);
+  if (e.key === 'Enter') submit();
+});
+
+loadState();
+renderSidebar();
+renderQuestion();
+</script>
+</body>
+</html>
